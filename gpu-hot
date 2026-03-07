@@ -1,0 +1,31 @@
+services:
+  gpu-hot:
+    image: ghcr.io/psalias2006/gpu-hot:latest
+    container_name: gpu_hot-gpu-hot-1
+    restart: no # As per your inspect output
+    ports:
+      - 1312:1312/tcp
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DEBIAN_FRONTEND=noninteractive
+      # These variables are standard for this image to ensure GPU visibility
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities:
+                - gpu
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:1312/api/gpu-data || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    working_dir: /app
+    runtime: nvidia
