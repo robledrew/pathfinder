@@ -1,0 +1,21 @@
+services:
+  kokoro-fastapi-gpu:
+    image: ghcr.io/remsky/kokoro-fastapi-gpu:latest
+    container_name: kokoro-fastapi-gpu-kokoro-fastapi-gpu-1
+    restart: no # Note: Your inspect showed no restart policy, change to 'unless-stopped' if you want it always on
+    ports:
+      - 8888:8880/tcp
+    environment:
+      - USE_GPU=true
+      - DOWNLOAD_MODEL=true
+      - DEVICE=gpu
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app:/app/api
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities:
+                - gpu
