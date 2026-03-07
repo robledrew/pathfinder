@@ -1,0 +1,37 @@
+services:
+  gluetun:
+    image: qmcgaw/gluetun
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_SERVICE_PROVIDER=private internet access
+      - OPENVPN_USER=
+      - OPENVPN_PASSWORD=
+      - SERVER_REGIONS=Ontario
+      - TZ=America/Toronto
+      - UPDATER_PERIOD=24h
+    ports:
+      - 8080:8080 # qBittorrent Web UI
+      - 6881:6881 # Torrent Listen Port (TCP)
+      - 6881:6881/udp # Torrent Listen Port (UDP)
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    network_mode: "container:gluetun" # Joins the VPN's network
+    environment:
+      - PUID=3000 # Match your TrueNAS user UID
+      - PGID=544 # Match your TrueNAS group GID
+      - TZ=America/Toronto
+      - WEBUI_PORT=8080
+    volumes:
+      - /mnt/HDD1/Applications/qbittorrent:/config
+      - /mnt/HDD1/Downloads:/downloads
+    depends_on:
+      gluetun:
+        condition: service_healthy # Optional: ensures VPN is up first
+    restart: unless-stopped
